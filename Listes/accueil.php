@@ -140,6 +140,10 @@ $pdosResultatItems->closeCursor();
         <?php } ?>
     </div>
     <?php include($niveau . 'inc/fragments/balises_script.php'); ?>
+    <footer class="footer">
+        <p>Copyright ©</p>
+        <p>Gabriel Lavictoire 2026</p>
+    </footer>
 </body>
 
 </html>
