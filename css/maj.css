@@ -1,0 +1,43 @@
+.body-champs {
+    padding: 1rem 1rem;
+    width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.titre {
+    padding-bottom: 1rem;
+}
+
+.modification {
+    background-color: black;
+    color: white;
+    padding: .3rem;
+    border-radius: .7rem;
+    width: 70%;
+    margin-top: 1rem;
+}
+
+.modification:hover {
+    background-color: white;
+    color: black;
+}
+
+.modification:active {
+    border-color: gray;
+    background-color: gray;
+    color: white;
+}
+
+.annulation {
+    text-decoration: none;
+    color: black;
+}
+
+.annulation:hover {
+    color: red;
+}
+
+.boite-couleurs {
+    border: 1px solid black;
+}

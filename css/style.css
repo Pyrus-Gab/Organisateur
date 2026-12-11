@@ -1,0 +1,166 @@
+:root {
+    --bg: #f4f6f9;
+    --text: #1a1a1a;
+    --primary: #1550D5;
+    --danger: #b02a1e;
+    --success: #0b6e2d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+header {
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--bg);
+    padding-bottom: 1rem;
+}
+
+h1 {
+    font-size: 1.4rem;
+}
+
+/* Classe utilitaire : visible uniquement par les lecteurs d'écran */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+/* Formulaires */
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.form-group input[type="text"],
+.form-group input[type="date"] {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1.5px solid #767676; /* Contraste > 3:1 */
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.form-help {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Focus clavier haute visibilité */
+.form-group input:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* États d'erreur synchronisés avec ARIA */
+.form-group input[aria-invalid="true"] {
+    border: 2px solid var(--danger);
+    background-color: #fff8f8;
+}
+
+.field-error {
+    display: block;
+    color: var(--danger);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: 0.35rem;
+}
+
+.field-error:empty {
+    display: none;
+}
+
+/* Bandeaux d'alerte et de succès */
+.alert-error {
+    background: #fff5f5;
+    color: var(--danger);
+    border-left: 4px solid var(--danger);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.alert-success {
+    background: #ebfbee;
+    color: var(--success);
+    border-left: 4px solid var(--success);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.alert-error[hidden],
+.alert-success[hidden] {
+    display: none;
+}
+
+/* Boutons */
+.btn {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
