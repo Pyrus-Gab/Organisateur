@@ -6,7 +6,7 @@
 <nav class="nav" aria-label="Menu principal">
     <ul class="nav__list" id="navlist">
         <li class="nav__list-item">
-            <a class="nav__list-lien" href="<?php echo $niveau ?>listes/accueil.php" class="nav__link--active" aria-current="page">Organisateur</a>
+            <a class="nav__list-lien" href="<?php echo $niveau ?>Listes/accueil.php" class="nav__link--active" aria-current="page">Organisateur</a>
         </li>
         <li class="nav__list-item">
             <a class="nav__list-lien" href="#">Compte</a>
