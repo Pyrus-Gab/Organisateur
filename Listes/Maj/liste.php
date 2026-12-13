@@ -35,6 +35,7 @@ switch (true) {
 }
 $arrCouleur = array();
 $strCodeErreur = "00000";
+$intCouleurCourante = "";
 $strMessage = "";
 
 if ($strCodeOperation == "nouveau") {
@@ -49,6 +50,7 @@ if ($strCodeOperation == "afficher") {
     $pdosResultat->bindValue(":id", $strIdListe);
     $pdosResultat->execute();
     $arrListes = $pdosResultat->fetch();
+    $intCouleurCourante = $arrListes["id_couleur"];
     $pdosResultat->closeCursor();
 }
 $strRequeteCouleur = 'SELECT id_couleur, nom_couleur_fr, nom_couleur_en, hexadecimale FROM t_couleur';
@@ -69,60 +71,58 @@ if ($strCodeOperation == "modifier" || $strCodeOperation == "ajouter") {
 
     if (isset($_GET['couleur'])) {
         $intCouleurChoisie = $_GET['couleur'];
+        $intCouleurCourante = $_GET['couleur'];
     } else {
         $intCouleurChoisie = "";
     }
 
 
-    if ($strCodeOperation == "modifier") {
 
-        if ($strCodeErreur != "-1") {
-            $strRequeteUpdate = 'UPDATE t_liste SET nom_liste = :nom, id_couleur = :couleur WHERE id_liste = :id';
-
-
-            $pdosResultat = $pdoConnexion->prepare($strRequeteUpdate);
-            $pdosResultat->bindValue(":nom", $arrListes['nom_liste']);
-            $pdosResultat->bindValue(":couleur", $intCouleurChoisie);
-            $pdosResultat->bindValue(":id", $strIdListe);
-            $pdosResultat->execute();
-            $strCodeErreur = $pdosResultat->errorCode();
-        }
-    } else {
-
-        if ($strCodeOperation == "ajouter") {
-            $strRequeteListes = "INSERT INTO t_liste  " .
-                "(nom_liste, id_couleur, id_utilisateur)" .
-                " VALUES  (:nom, :couleur, :utilisateur)";
-            $pdosResultat = $pdoConnexion->prepare($strRequeteListes);
-
-            $pdosResultat->bindValue(':nom', $arrListes['nom_liste']);
-            $pdosResultat->bindValue(':couleur', $intCouleurChoisie);
-            $pdosResultat->bindValue(':utilisateur', 1);
-
-            $pdosResultat->execute();
-            $strCodeErreur = $pdosResultat->errorCode();
-        }
-    }
     if ($arrListes['nom_liste'] == "") {
-        $strCodeErreur = "-1";
-        array_push($arrChampsErreur, "nom_liste");
+        $arrChampsErreur["nom_liste"] = "vide";
+    } else if (!preg_match('/^[a-zA-ZÀ-ÿ0-9 \'\-#]{1,50}$/u', $arrListes["nom_liste"])) {
+        $arrChampsErreur["nom_liste"] = "motif";
     }
     if ($intCouleurChoisie == '') {
-        $strCodeErreur = "-1";
-        array_push($arrChampsErreur, "couleurs");
+        $arrChampsErreur["couleurs"] = "vide";
     }
-    if ($strCodeErreur == "00000") {
+    if (count($arrChampsErreur) == 0) {
         if ($strCodeOperation == "modifier") {
-            $strMessage = $jsonMessagesErreur->{"retroactions"}->{"liste"}->{"modifier"};
+
+                $strRequeteUpdate = 'UPDATE t_liste SET nom_liste = :nom, id_couleur = :couleur WHERE id_liste = :id';
+
+                $pdosResultat = $pdoConnexion->prepare($strRequeteUpdate);
+                $pdosResultat->bindValue(":nom", $arrListes['nom_liste']);
+                $pdosResultat->bindValue(":couleur", $intCouleurChoisie);
+                $pdosResultat->bindValue(":id", $strIdListe);
+                $pdosResultat->execute();
+                $strCodeErreur = $pdosResultat->errorCode();
+        } else {
+
+            if ($strCodeOperation == "ajouter") {
+                $strRequeteListes = "INSERT INTO t_liste  " .
+                    "(nom_liste, id_couleur, id_utilisateur)" .
+                    " VALUES  (:nom, :couleur, :utilisateur)";
+                $pdosResultat = $pdoConnexion->prepare($strRequeteListes);
+
+                $pdosResultat->bindValue(':nom', $arrListes['nom_liste']);
+                $pdosResultat->bindValue(':couleur', $intCouleurChoisie);
+                $pdosResultat->bindValue(':utilisateur', 1);
+
+                $pdosResultat->execute();
+                $strCodeErreur = $pdosResultat->errorCode();
+            }
+        }
+        if ($strCodeOperation == "modifier") {
             header("Location: " . $niveau . "Listes/accueil.php?message=modifier");
+            exit;
         } else if ($strCodeOperation == "ajouter") {
-            $strMessage = $jsonMessagesErreur->{"retroactions"}->{"liste"}->{"ajouter"};
             header("Location: " . $niveau . "Listes/accueil.php?message=ajouter");
+            exit;
         }
     } else {
-        for ($cpt = 0; $cpt < count($arrChampsErreur); $cpt++) {
-            $champ = $arrChampsErreur[$cpt];
-            $arrMessagesErreur[$champ] = $jsonMessagesErreur->{$champ}->{"erreurs"}->{"vide"};
+        foreach ($arrChampsErreur as $champ => $type) {
+            $arrMessagesErreur[$champ] = $jsonMessagesErreur->{$champ}->{"erreurs"}->{$type};
         }
     }
 }
@@ -136,16 +136,16 @@ if ($strCodeOperation == "modifier" || $strCodeOperation == "ajouter") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <link rel="stylesheet" href="<?php echo $niveau ?>css/maj.css">
-    <title>Organisateur - <?php if ($strCodeOperation == "afficher") { ?> Modification <?php } else if ($strCodeOperation == "nouveau") { ?> Ajouter <?php } ?></title>
+    <title>Organisateur - <?php if ($strCodeOperation == "afficher" || $strCodeOperation == "modifier") { ?> Modification <?php } else if ($strCodeOperation == "nouveau" || $strCodeOperation == "ajouter") { ?> Ajouter <?php } ?></title>
     <?php include($niveau . 'inc/fragments/head_links.php'); ?>
 </head>
 
 <body>
     <?php include($niveau . 'inc/fragments/navigation.php'); ?>
     <div class="body-champs">
-        <h1 class="titre"><?php if ($strCodeOperation == "afficher") { ?> Modifier la liste <?php echo $arrListes['nom_liste'] ?> <?php } else if ($strCodeOperation == "nouveau") { ?> Ajouter une liste <?php } ?></h1>
+        <h1 class="titre"><?php if ($strCodeOperation == "afficher" || $strCodeOperation == "modifier") { ?> Modifier la liste <?php echo $arrListes['nom_liste'] ?> <?php } else if ($strCodeOperation == "nouveau" || $strCodeOperation == "ajouter") { ?> Ajouter une liste <?php } ?></h1>
         <form action="<?php echo $niveau ?>Listes/Maj/liste.php" method="GET">
-            <?php if ($strCodeOperation == "afficher" || $strCodeOperation == "modifier" && $strCodeErreur == "-1" || $strCodeOperation == "nouveau" || $strCodeOperation == "ajouter" && $strCodeErreur == "-1") { ?>
+            <?php if ($strCodeOperation == "afficher" || $strCodeOperation == "modifier" && count($arrChampsErreur) > 0 || $strCodeOperation == "nouveau" || $strCodeOperation == "ajouter" && count($arrChampsErreur) > 0) { ?>
                 <input type="hidden" name="idListe" value="<?php echo $strIdListe; ?>">
                 <label for="nom">Nom</label>
                 <input type="text" name="nom" id="nom" value="<?php echo $arrListes['nom_liste']; ?>">
@@ -155,7 +155,7 @@ if ($strCodeOperation == "modifier" || $strCodeOperation == "ajouter") {
 
                 <?php for ($intCptCouleur = 0; $intCptCouleur < count($arrCouleur); $intCptCouleur++) { ?>
                     <label for="<?php echo $arrCouleur[$intCptCouleur]['id_couleur']; ?>"><?php echo $arrCouleur[$intCptCouleur]['nom_couleur_fr'] ?></label>
-                    <input type="radio" name="couleur" id="<?php echo $arrCouleur[$intCptCouleur]['id_couleur']; ?>" value="<?php echo $arrCouleur[$intCptCouleur]['id_couleur'] ?>">
+                    <input type="radio" name="couleur" id="<?php echo $arrCouleur[$intCptCouleur]['id_couleur']; ?>" value="<?php echo $arrCouleur[$intCptCouleur]['id_couleur']; ?>" <?php if ($arrCouleur[$intCptCouleur]['id_couleur'] == $intCouleurCourante) {?> checked <?php } ?>>
                     <div class="boite-couleurs">
                         <hr class="ligne-couleur" style="border: 2px solid #<?php echo $arrCouleur[$intCptCouleur]['hexadecimale'] ?>;">
                     </div>
